@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 7 – English Game</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',sans-serif;background:#f0f4f8;min-height:100vh}
+  header{background:#8e44ad;color:#fff;text-align:center;padding:18px 10px 14px}
+  header h1{font-size:1.6em;letter-spacing:1px}
+  header p{font-size:.85em;opacity:.85;margin-top:4px}
+
+  #menu{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:24px 20px;max-width:700px;margin:0 auto}
+  .menu-btn{border:none;border-radius:14px;padding:22px 16px;cursor:pointer;color:#fff;font-size:1em;font-weight:700;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+  .menu-btn:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.2)}
+  .menu-btn span{display:block;font-size:1.8em;margin-bottom:6px}
+  .menu-btn.vocab{background:linear-gradient(135deg,#c0392b,#96281b)}
+  .menu-btn.grammar{background:linear-gradient(135deg,#2980b9,#1a5276)}
+  .menu-btn.phrases{background:linear-gradient(135deg,#16a085,#0e6655)}
+  .menu-btn.online{background:linear-gradient(135deg,#e67e22,#ca6f1e)}
+  .menu-btn.mix{background:linear-gradient(135deg,#8e44ad,#6c3483);grid-column:1/-1}
+
+  #game{display:none;max-width:700px;margin:0 auto;padding:16px 20px}
+  .top-bar{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  #back-btn{background:#fff;border:2px solid #8e44ad;color:#8e44ad;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:700;font-size:.9em}
+  #section-title{flex:1;font-weight:700;font-size:1.1em;color:#333}
+  #score-box{background:#fff;border-radius:8px;padding:6px 14px;font-weight:700;font-size:.9em;color:#333;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+
+  #progress-bar{background:#ddd;border-radius:99px;height:8px;margin-bottom:18px;overflow:hidden}
+  #progress-fill{height:100%;border-radius:99px;background:#8e44ad;transition:width .4s}
+
+  #question-card{background:#fff;border-radius:16px;padding:24px 22px;box-shadow:0 4px 16px rgba(0,0,0,.1);margin-bottom:16px}
+  #q-label{font-size:.78em;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#888;margin-bottom:8px}
+  #q-text{font-size:1.15em;color:#222;line-height:1.5}
+
+  #options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .opt-btn{background:#f7f9fc;border:2px solid #dde3ec;border-radius:10px;padding:12px 10px;cursor:pointer;font-size:.95em;color:#333;transition:all .15s;text-align:center}
+  .opt-btn:hover:not(:disabled){background:#f0e6fa;border-color:#8e44ad}
+  .opt-btn.correct{background:#d5f5e3;border-color:#27ae60;color:#1e8449;font-weight:700}
+  .opt-btn.wrong{background:#fadbd8;border-color:#e74c3c;color:#c0392b}
+  .opt-btn:disabled{cursor:default}
+
+  #feedback{min-height:36px;text-align:center;font-weight:700;font-size:1em;margin-bottom:4px}
+  #feedback.ok{color:#27ae60} #feedback.no{color:#e74c3c}
+
+  #next-btn{display:none;width:100%;background:#8e44ad;color:#fff;border:none;border-radius:10px;padding:13px;font-size:1em;font-weight:700;cursor:pointer}
+  #next-btn:hover{background:#6c3483}
+
+  #results{display:none;max-width:700px;margin:0 auto;padding:24px 20px;text-align:center}
+  #results h2{font-size:1.8em;color:#333;margin-bottom:8px}
+  #results .big{font-size:3.5em;font-weight:900;margin:16px 0}
+  #results p{color:#555;margin-bottom:20px;font-size:1em}
+  .stars{font-size:2.5em;margin-bottom:10px}
+  #results .btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .res-btn{border:none;border-radius:10px;padding:12px 24px;font-size:1em;font-weight:700;cursor:pointer;color:#fff}
+  .res-btn.retry{background:#8e44ad} .res-btn.home{background:#555}
+
+  @media(max-width:480px){
+    #menu{grid-template-columns:1fr}
+    .menu-btn.mix{grid-column:1}
+    #options{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎮 Unit 7 – English Game</h1>
+  <p>2º E.S.O. · Synchronize 2</p>
+</header>
+
+<div id="menu">
+  <button class="menu-btn vocab" onclick="startSection('vocab')"><span>📚</span>Vocabulary</button>
+  <button class="menu-btn grammar" onclick="startSection('grammar')"><span>✅</span>Grammar – Modals</button>
+  <button class="menu-btn phrases" onclick="startSection('phrases')"><span>💬</span>Key Phrases</button>
+  <button class="menu-btn online" onclick="startSection('online')"><span>🌐</span>Online Learning</button>
+  <button class="menu-btn mix" onclick="startSection('mix')"><span>🌀</span>Mix – All Questions!</button>
+</div>
+
+<div id="game">
+  <div class="top-bar">
+    <button id="back-btn" onclick="showMenu()">← Menu</button>
+    <div id="section-title"></div>
+    <div id="score-box">⭐ <span id="score">0</span></div>
+  </div>
+  <div id="progress-bar"><div id="progress-fill" style="width:0%"></div></div>
+  <div id="question-card">
+    <div id="q-label"></div>
+    <div id="q-text"></div>
+  </div>
+  <div id="options"></div>
+  <div id="feedback"></div>
+  <button id="next-btn" onclick="nextQ()">Next →</button>
+</div>
+
+<div id="results">
+  <div class="stars" id="stars"></div>
+  <h2>Results</h2>
+  <div class="big" id="final-score"></div>
+  <p id="final-msg"></p>
+  <div class="btn-row">
+    <button class="res-btn retry" onclick="retrySection()">🔁 Play Again</button>
+    <button class="res-btn home" onclick="showMenu()">🏠 Menu</button>
+  </div>
+</div>
+
+<script>
+const SECTIONS = {
+  vocab: {
+    title: '📚 Vocabulary',
+    color: '#c0392b',
+    qs: [
+      {q:'What does "achieve" mean in Spanish?', a:'lograr / conseguir', w:['decidir','comportarse','hablar']},
+      {q:'What does "achievement" mean?', a:'logro', w:['decisión','comportamiento','discurso']},
+      {q:'What does "behave" mean?', a:'comportarse', w:['lograr','decidir','mover']},
+      {q:'What does "behaviour" mean?', a:'comportamiento', w:['logro','movimiento','solución']},
+      {q:'What does "decide" mean?', a:'decidir', w:['aprender','comunicar','ofrecer']},
+      {q:'What does "decision" mean?', a:'decisión', w:['logro','solución','respuesta']},
+      {q:'What does "knowledge" mean?', a:'conocimiento', w:['aprendizaje','movimiento','discurso']},
+      {q:'What does "learning" mean?', a:'aprendizaje', w:['conocimiento','práctica','solución']},
+      {q:'What does "movement" mean?', a:'movimiento', w:['respuesta','logro','aprendizaje']},
+      {q:'What does "respond" mean?', a:'responder', w:['solucionar','mover','aprender']},
+      {q:'What does "response" mean?', a:'respuesta', w:['solución','movimiento','discurso']},
+      {q:'What does "solve" mean?', a:'solucionar', w:['responder','aprender','comunicar']},
+      {q:'What does "solution" mean?', a:'solución', w:['respuesta','logro','conocimiento']},
+      {q:'What does "speech" mean?', a:'discurso', w:['práctica','aprendizaje','movimiento']},
+      {q:'What does "training" mean?', a:'práctica', w:['aprendizaje','discurso','conocimiento']},
+      {q:'What does "communicate" mean?', a:'comunicar', w:['sugerir','apoyar','descubrir']},
+      {q:'What does "consider" mean?', a:'considerar', w:['proporcionar','esperar','educar']},
+      {q:'What does "discover" mean?', a:'descubrir', w:['educar','experimentar','ofrecer']},
+      {q:'What does "educate" mean?', a:'educar', w:['descubrir','comunicar','considerar']},
+      {q:'What does "provide" mean?', a:'proporcionar', w:['sugerir','apoyar','esperar']},
+      {q:'What does "suggest" mean?', a:'sugerir', w:['apoyar','proporcionar','ofrecer']},
+      {q:'What does "support" mean?', a:'apoyar', w:['sugerir','comunicar','proporcionar']},
+    ]
+  },
+  grammar: {
+    title: '✅ Grammar – Modals',
+    color: '#2980b9',
+    qs: [
+      {q:'Which modal is used for giving advice?', a:'should / shouldn\'t', w:['must / mustn\'t','have to','can / can\'t']},
+      {q:'"You ___ see a doctor. Your cough is bad." Which word fits?', a:'should', w:['mustn\'t','don\'t have to','couldn\'t']},
+      {q:'"You ___ use your phone in class." It\'s against the rules.', a:'mustn\'t', w:['shouldn\'t','don\'t have to','couldn\'t']},
+      {q:'Which phrase means "it is not necessary"?', a:'don\'t have to', w:['mustn\'t','shouldn\'t','must not']},
+      {q:'"___ I study for tomorrow?" Asking for advice:', a:'Should', w:['Must','Do I have','Can']},
+      {q:'"Students ___ bring a pencil." It\'s obligatory:', a:'must', w:['should','don\'t have to','couldn\'t']},
+      {q:'What is the difference between mustn\'t and don\'t have to?', a:'mustn\'t = prohibited; don\'t have to = not necessary', w:['They mean the same','mustn\'t = not necessary; don\'t have to = forbidden','Both express obligation']},
+      {q:'Which is correct? "You should ___ more exercise."', a:'do', w:['to do','doing','done']},
+      {q:'"Do I ___ go to London tomorrow?" Correct form:', a:'have to', w:['must','should','got to']},
+      {q:'"Has he ___ wait for them?" Correct form:', a:'got to', w:['to','have to','must']},
+      {q:'Correct short answer to "Should I go now?"', a:'Yes, you should.', w:['Yes, you must.','Yes, you do.','Yes, you will.']},
+      {q:'Which sentence is WRONG?', a:'I\'ve to call my dad.', w:['I have to call my dad.','I\'ve got to call my dad.','I must call my dad.']},
+      {q:'"What ___ we wear to the party?" (asking for advice)', a:'should', w:['must','have to','do']},
+      {q:'To form questions with have to, we use:', a:'do / does', w:['must','should','have / has (without got)']},
+      {q:'"I must ___ more fruit." Correct?', a:'eat', w:['to eat','eating','eaten']},
+      {q:'"___ you ever think you should study harder?" The right word:', a:'Do', w:['Should','Must','Have']},
+      {q:'Which sentence expresses a RECOMMENDATION, not an obligation?', a:'You should eat breakfast every day.', w:['You must wear a seatbelt.','You mustn\'t run in the corridor.','Students have to study a foreign language.']},
+      {q:'Which is the correct question form of "have to"?', a:'Does she have to do this exercise?', w:['Has she to do this exercise?','She have to do this exercise?','Must she have to do this?']},
+    ]
+  },
+  phrases: {
+    title: '💬 Key Phrases – Instructions',
+    color: '#16a085',
+    qs: [
+      {q:'How do you start a set of spoken instructions?', a:"I'm going to show you how to…", w:['Step 1 is to…','And that\'s it!','You will need…']},
+      {q:'"Necesitarás…" translates to:', a:'You will need…', w:['Make sure you have…','Before you start…','And that\'s it!']},
+      {q:'"Asegúrate de que tienes…" translates to:', a:'Make sure you have…', w:['You will need…','Remember to…','And that\'s it!']},
+      {q:'How do you say "El primer paso consiste en…"?', a:'The first step is to…', w:['Step 1 is done.','Before you start…','You\'re going to learn…']},
+      {q:'"¡Y ya está!" translates to:', a:"And that's it!", w:['That\'s not it!','You have finished.','Stop now!']},
+      {q:'"Es muy importante…" translates to:', a:"It's very important to…", w:['Don\'t forget to…','Remember to…','You have to…']},
+      {q:'"No olvides / Acuérdate de…" translates to:', a:'Don\'t forget / Remember to…', w:["It's very important to…",'You must…','Make sure you…']},
+      {q:'"Vas a aprender cómo…" translates to:', a:"You're going to learn how to…", w:["I'm going to show you how to…",'You will need to…','Before you start…']},
+      {q:'Which phrase signals the final step?', a:'The final step is to…', w:['Step 1 is to…','Before you start…','You will need…']},
+      {q:'"(Antes) de que empieces…" translates to:', a:'(Before) you start…', w:['After you finish…','During the process…','When you\'re done…']},
+      {q:'"(No) debes…" translates to:', a:"You must(n't)…", w:['You have to…','You should…','You could…']},
+      {q:'How do you say "Tienes que…" when giving instructions?', a:'You have to…', w:["You must(n't)…","It's important to…",'Remember to…']},
+    ]
+  },
+  online: {
+    title: '🌐 Online Learning',
+    color: '#e67e22',
+    qs: [
+      {q:'What does "check a fact" mean?', a:'comprobar información', w:['buscar información','encontrar respuestas','investigar un tema']},
+      {q:'What does "find answers" mean?', a:'encontrar respuestas', w:['comprobar información','buscar información','conocer los detalles']},
+      {q:'What does "research a subject" mean?', a:'investigar un tema', w:['buscar información','encontrar respuestas','comprobar información']},
+      {q:'What does "search for information" mean?', a:'buscar información', w:['comprobar información','encontrar respuestas','investigar un tema']},
+      {q:'What does "stay focused" mean?', a:'permanecer centrado/a', w:['distraerse de algo','aprender de los demás','buscar información']},
+      {q:'What does "use a search engine" mean?', a:'utilizar un motor de búsqueda', w:['utilizar recursos en línea','buscar información','comprobar información']},
+      {q:'What does "use online resources" mean?', a:'utilizar recursos en línea', w:['utilizar un motor de búsqueda','buscar información','encontrar respuestas']},
+      {q:'What does "learn from others" mean?', a:'aprender de los demás', w:['permanecer centrado/a','buscar información','comprobar información']},
+      {q:'What does "distract you from something" mean?', a:'distraerse de algo', w:['permanecer centrado/a','aprender de los demás','encontrar respuestas']},
+      {q:'What does "find out about something" mean?', a:'conocer los detalles de algo', w:['buscar información','comprobar información','investigar un tema']},
+    ]
+  }
+};
+
+SECTIONS.mix = {
+  title: '🌀 Mix – All Questions!',
+  color: '#8e44ad',
+  qs: []
+};
+['vocab','grammar','phrases','online'].forEach(k => {
+  SECTIONS[k].qs.forEach(q => SECTIONS.mix.qs.push({...q, _src: k}));
+});
+
+let currentSection, shuffledQs, qIndex, score, answered;
+
+function shuffle(arr){
+  let a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function startSection(key){
+  currentSection = key;
+  shuffledQs = shuffle(SECTIONS[key].qs);
+  qIndex = 0; score = 0; answered = false;
+  document.getElementById('menu').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('game').style.display = 'block';
+  document.getElementById('section-title').textContent = SECTIONS[key].title;
+  document.getElementById('score').textContent = 0;
+  document.getElementById('progress-fill').style.background = SECTIONS[key].color;
+  renderQ();
+}
+
+function renderQ(){
+  answered = false;
+  const q = shuffledQs[qIndex];
+  const total = shuffledQs.length;
+  document.getElementById('progress-fill').style.width = (qIndex/total*100)+'%';
+  document.getElementById('q-label').textContent = `Question ${qIndex+1} of ${total}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = '';
+  document.getElementById('next-btn').style.display = 'none';
+
+  const opts = shuffle([q.a, ...q.w]);
+  const container = document.getElementById('options');
+  container.innerHTML = '';
+  opts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = opt;
+    btn.onclick = () => checkAnswer(btn, opt, q.a);
+    container.appendChild(btn);
+  });
+}
+
+function checkAnswer(btn, chosen, correct){
+  if(answered) return;
+  answered = true;
+  const allBtns = document.querySelectorAll('.opt-btn');
+  allBtns.forEach(b => {
+    b.disabled = true;
+    if(b.textContent === correct) b.classList.add('correct');
+  });
+  const fb = document.getElementById('feedback');
+  if(chosen === correct){
+    score++;
+    document.getElementById('score').textContent = score;
+    btn.classList.add('correct');
+    fb.textContent = '✅ Correct! Well done!';
+    fb.className = 'ok';
+  } else {
+    btn.classList.add('wrong');
+    fb.textContent = `❌ Wrong! The answer is: "${correct}"`;
+    fb.className = 'no';
+  }
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+function nextQ(){
+  qIndex++;
+  if(qIndex >= shuffledQs.length) showResults();
+  else renderQ();
+}
+
+function showResults(){
+  document.getElementById('game').style.display = 'none';
+  const res = document.getElementById('results');
+  res.style.display = 'block';
+  const total = shuffledQs.length;
+  const pct = score/total;
+  document.getElementById('final-score').textContent = score + ' / ' + total;
+  let stars = pct >= .9 ? '⭐⭐⭐' : pct >= .6 ? '⭐⭐' : '⭐';
+  let msg = pct >= .9 ? '🎉 Excellent! You know your English!' : pct >= .6 ? '👍 Good job! Keep practising!' : '📖 Study more and try again!';
+  document.getElementById('stars').textContent = stars;
+  document.getElementById('final-msg').textContent = msg;
+  document.getElementById('final-score').style.color = SECTIONS[currentSection].color;
+}
+
+function retrySection(){ startSection(currentSection); }
+
+function showMenu(){
+  document.getElementById('game').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('menu').style.display = 'grid';
+}
+</script>
+</body>
+</html>
